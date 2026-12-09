@@ -2,7 +2,7 @@
 <img src="./assets/eventra-icon-animated.svg" width="120">
 </p>
 
-# Eventra CLI Plugin — Astro
+# Eventra CLI Plugin - Astro
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@eventra_dev/cli-plugin-astro"><img alt="npm version" src="https://img.shields.io/npm/v/@eventra_dev/cli-plugin-astro.svg?style=flat-square&color=blue"></a>
@@ -14,7 +14,7 @@
   <img alt="license" src="https://img.shields.io/npm/l/@eventra_dev/cli-plugin-astro?style=flat-square&color=lightgrey">
 </p>
 
-Official [**Eventra CLI**](https://www.npmjs.com/package/@eventra_dev/eventra-cli) plugin — extracts `track()` calls from Astro components (`.astro`), so `eventra sync`/`check`/`watch` understand Astro code the same way they already understand plain TypeScript.
+Official [**Eventra CLI**](https://www.npmjs.com/package/@eventra_dev/eventra-cli) plugin - extracts `track()` calls from Astro components (`.astro`), so `eventra sync`/`check`/`watch` understand Astro code the same way they already understand plain TypeScript.
 
 ---
 
@@ -44,7 +44,7 @@ Enable it in `eventra.json`:
 }
 ```
 
-`sync.include` does **not** need `**/*.astro` added manually — the plugin registers it via `includeGlobs`.
+`sync.include` does **not** need `**/*.astro` added manually - the plugin registers it via `includeGlobs`.
 
 ---
 
@@ -52,7 +52,7 @@ Enable it in `eventra.json`:
 
 ### Frontmatter
 
-Handled exactly like a regular `.ts` file — direct SDK calls, function wrappers, variables, ternaries, cross-file propagation all apply. Astro frontmatter is TypeScript already, so there's no `lang=` attribute to detect:
+Handled exactly like a regular `.ts` file - direct SDK calls, function wrappers, variables, ternaries, cross-file propagation all apply. Astro frontmatter is TypeScript already, so there's no `lang=` attribute to detect:
 
 ```astro
 ---
@@ -64,13 +64,13 @@ tracker.track("checkout.started");
 ---
 ```
 
-### Template — literal event attributes
+### Template - literal event attributes
 
 ```astro
 <button event="checkout.cta">Pay</button>
 ```
 
-### Template — dynamic event attributes
+### Template - dynamic event attributes
 
 ```astro
 <button event={computedEventName}>Pay</button>
@@ -80,7 +80,7 @@ tracker.track("checkout.started");
 
 The expression is copied as-is into the same module scope as the frontmatter. If it resolves to a real frontmatter constant, the event name is detected normally; otherwise it's reported as a **dynamic occurrence** (same mechanism as `tracker.track(someVariable)` in plain TypeScript) instead of being silently dropped.
 
-`event` is recognized on any tag — plain elements, components, custom elements, and fragments — including ones nested inside JSX expressions (`{cond && <Button event="..." />}`, `{items.map((item) => <Button event="..." />)}`), since the plugin walks the whole template rather than special-casing specific expression shapes.
+`event` is recognized on any tag - plain elements, components, custom elements, and fragments - including ones nested inside JSX expressions (`{cond && <Button event="..." />}`, `{items.map((item) => <Button event="..." />)}`), since the plugin walks the whole template rather than special-casing specific expression shapes.
 
 ---
 
@@ -133,7 +133,7 @@ The Astro compiler slows down sharply, and finally runs out of memory, on a temp
 
 ## Configuration
 
-No plugin-specific config — it activates purely by being listed in `eventra.json`'s `plugins` array (see [Installation](#installation)).
+No plugin-specific config - it activates purely by being listed in `eventra.json`'s `plugins` array (see [Installation](#installation)).
 
 ---
 
@@ -153,7 +153,7 @@ export interface CliPluginAstro {
 }
 ```
 
-No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internally. `.astro` → one virtual `.astro.ts` module (frontmatter content, then a function wrapping synthetic calls for every template `event="..."` binding and the template expressions copied as code, under a `// --- astro template (auto-generated) ---` comment the CLI uses to tell generated code from your own lines), plus one `.astro.client1.ts`, `.astro.client2.ts`, ... module per template `<script>`. The package also exports `buildClientScriptModule`, `clientScriptVirtualPath` and the `ClientScript` type for those modules. A template-literal attribute (`` attr=`x${track()}` ``) is not read. `staticSinks` describes those synthetic calls; the CLI builds its own sink detector from them. See [`@eventra_dev/eventra-cli`'s plugin docs](https://www.npmjs.com/package/@eventra_dev/eventra-cli#plugin-contract-for-authors) for the full external-plugin contract.
+No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internally. `.astro` → one virtual `.astro.ts` module (frontmatter content, then a function wrapping synthetic calls for every template `event="..."` binding and the template expressions copied as code, under a `// --- astro template (auto-generated) ---` comment the CLI uses to tell generated code from your own lines), plus one `.astro.client1.ts`, `.astro.client2.ts`, ... module per template `<script>` (a `define:vars` script without imports is read in the `.astro.ts` module instead). The package also exports `buildClientScriptModule`, `clientScriptVirtualPath` and the `ClientScript` type for those modules. A template-literal attribute (`` attr=`x${track()}` ``) is not read. `staticSinks` describes those synthetic calls; the CLI builds its own sink detector from them. See [`@eventra_dev/eventra-cli`'s plugin docs](https://www.npmjs.com/package/@eventra_dev/eventra-cli#plugin-contract-for-authors) for the full external-plugin contract.
 
 ---
 
@@ -168,15 +168,15 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 
 **100% statement/branch/function/line coverage** (v8 provider, `pnpm test:coverage`), enforced via a `coverage.thresholds` block in `vitest.config.ts`.
 
-**163 unit tests** (vitest), covering:
+**170 unit tests** (vitest), covering:
 
 | Area | Covers |
 |---|---|
 | Component parsing | Frontmatter extraction, comment safety, compiler-diagnostic reporting |
-| Template — literal | Nested elements, JSX expressions (`&&`, ternary, `.map()`) |
-| Template — dynamic | Raw expression passthrough, `{event}` shorthand, resolution through the frontmatter scope |
+| Template - literal | Nested elements, JSX expressions (`&&`, ternary, `.map()`) |
+| Template - dynamic | Raw expression passthrough, `{event}` shorthand, resolution through the frontmatter scope |
 | Edge cases | Empty `event=""`, boolean-shorthand `event`, empty `event={}`, unbraced template-literal `` event=`a-${b}` `` (read as the template literal it is, the same as `` event={`a-${b}`} ``) |
-| Astro globals | `Astro.props` destructuring passes through without special-casing |
+| Astro globals | `Astro.props` (destructured, as an object, or read in the template) becomes the component's props |
 | Virtual module output | Single combined `.astro.ts`, export stub when frontmatter/template are empty |
 | Plugin contract | `match()`, `includeGlobs`, `staticSinks`, `transform()` |
 
