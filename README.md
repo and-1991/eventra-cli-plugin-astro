@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@eventra_dev/cli-plugin-astro"><img alt="npm version" src="https://img.shields.io/npm/v/@eventra_dev/cli-plugin-astro.svg?style=flat-square&color=blue"></a>
   <a href="https://www.npmjs.com/package/@eventra_dev/cli-plugin-astro"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@eventra_dev/cli-plugin-astro.svg?style=flat-square&color=blue"></a>
-  <img alt="tests passing" src="https://img.shields.io/badge/tests-170%20passing-brightgreen?style=flat-square&logo=vitest&logoColor=white">
+  <img alt="tests passing" src="https://img.shields.io/badge/tests-173%20passing-brightgreen?style=flat-square&logo=vitest&logoColor=white">
   <img alt="coverage" src="https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square&logo=vitest&logoColor=white">
   <img alt="node" src="https://img.shields.io/node/v/@eventra_dev/cli-plugin-astro?style=flat-square&color=darkgreen&logo=node.js&logoColor=white">
   <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-ready-blue?style=flat-square&logo=typescript&logoColor=white"></a>
@@ -81,6 +81,8 @@ tracker.track("checkout.started");
 The expression is copied as-is into the same module scope as the frontmatter. If it resolves to a real frontmatter constant, the event name is detected normally; otherwise it's reported as a **dynamic occurrence** (same mechanism as `tracker.track(someVariable)` in plain TypeScript) instead of being silently dropped.
 
 `event` is recognized on any tag - plain elements, components, custom elements, and fragments - including ones nested inside JSX expressions (`{cond && <Button event="..." />}`, `{items.map((item) => <Button event="..." />)}`), since the plugin walks the whole template rather than special-casing specific expression shapes.
+
+Other attributes are read the same way when the CLI names them (CLI 2.7.12 or later): `data-track="..."` and `data-track={expr}` with the `openpanel` preset in `sinks`, or any attribute from an `{ "attribute": "..." }` rule. An older CLI names none, and then only `event` is read.
 
 ---
 
@@ -168,7 +170,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 
 **100% statement/branch/function/line coverage** (v8 provider, `pnpm test:coverage`), enforced via a `coverage.thresholds` block in `vitest.config.ts`.
 
-**170 unit tests** (vitest), covering:
+**173 unit tests** (vitest), covering:
 
 | Area | Covers |
 |---|---|
@@ -178,6 +180,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 | Edge cases | Empty `event=""`, boolean-shorthand `event`, empty `event={}`, unbraced template-literal `` event=`a-${b}` `` (read as the template literal it is, the same as `` event={`a-${b}`} ``) |
 | Astro globals | `Astro.props` (destructured, as an object, or read in the template) becomes the component's props |
 | Virtual module output | Single combined `.astro.ts`, export stub when frontmatter/template are empty |
+| Named attributes | `data-track` read like `event`, literal and bound, when the CLI names it; only `event` when it does not |
 | Plugin contract | `match()`, `includeGlobs`, `staticSinks`, `transform()` |
 
 Run locally:

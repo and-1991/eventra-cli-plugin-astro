@@ -10,7 +10,7 @@ import type { CliPluginTransformInput, CliPluginTransformResult } from "./types"
 export async function transformAstroSfc(
   input: CliPluginTransformInput,
 ): Promise<CliPluginTransformResult> {
-  const parsed = await parseAstroSfc(input.source);
+  const parsed = await parseAstroSfc(input.source, input.eventAttributes);
 
   if (parsed.errors.length > 0) {
     // A parse error means the compiler could not build a reliable tree -

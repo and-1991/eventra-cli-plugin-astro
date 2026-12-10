@@ -2,6 +2,11 @@
 export interface CliPluginTransformInput {
   readonly path: string;
   readonly source: string;
+  /**
+   * Template attributes whose value is an event name, as the host CLI resolves them from `sinks`: `event`, plus
+   * `data-track` with the openpanel preset. Left out by an older CLI, which means `event` only.
+   */
+  readonly eventAttributes?: readonly string[];
 }
 
 /** Virtual module produced from a source file (e.g. Astro component → `.astro.ts`). */

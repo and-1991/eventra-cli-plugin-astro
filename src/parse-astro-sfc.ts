@@ -77,14 +77,18 @@ interface AstroAttributeNode {
  * node type names) means new tag kinds a future Astro version adds are
  * picked up automatically.
  */
+/** The attributes read as an event name when the host CLI names none (a CLI older than `eventAttributes`). */
+export const DEFAULT_EVENT_ATTRIBUTES: readonly string[] = ["event"];
+
 function collectFromAttributes(
   attributes: readonly AstroAttributeNode[],
   out: TemplateEventBinding[],
   code: string[],
+  eventAttributes: ReadonlySet<string>,
 ): void {
   for (const attribute of attributes) {
     // `onclick={() => track("x")}`, `class={cls()}`: plain JS
-    if (attribute.type === "attribute" && attribute.name !== "event" && attribute.kind === "expression") {
+    if (attribute.type === "attribute" && !eventAttributes.has(attribute.name) && attribute.kind === "expression") {
       code.push(attribute.value.trim());
       continue;
     }
@@ -93,7 +97,7 @@ function collectFromAttributes(
       code.push(attribute.name.trim());
       continue;
     }
-    if (attribute.type !== "attribute" || attribute.name !== "event") continue;
+    if (attribute.type !== "attribute" || !eventAttributes.has(attribute.name)) continue;
 
     if (attribute.kind === "expression") {
       // `event={expr}` — the compiler already hands back the raw JS source
@@ -161,9 +165,10 @@ function clientScript(element: Record<string, unknown>): ClientScript | null {
 }
 
 /** Parse an Astro component via the real `@astrojs/compiler` parser (handles comments, JSX expressions, malformed markup, etc). */
-export async function parseAstroSfc(source: string): Promise<ParsedAstroSfc> {
+export async function parseAstroSfc(source: string, eventAttributes: readonly string[] = DEFAULT_EVENT_ATTRIBUTES): Promise<ParsedAstroSfc> {
+  const attributes = new Set(eventAttributes);
   const tooLarge = templateLimitReason(source);
-  if (tooLarge) return parseWithoutTemplate(source, tooLarge);
+  if (tooLarge) return parseWithoutTemplate(source, tooLarge, attributes);
 
   let result: Awaited<ReturnType<typeof parse>>;
   try {
@@ -171,9 +176,9 @@ export async function parseAstroSfc(source: string): Promise<ParsedAstroSfc> {
   } catch (error) {
     // the compiler crashed (it resets itself for the next call); keep what the frontmatter and scripts hold
     const message = error instanceof Error ? error.message : String(error);
-    return parseWithoutTemplate(source, `the Astro compiler failed (${message.split("\n")[0]})`, error);
+    return parseWithoutTemplate(source, `the Astro compiler failed (${message.split("\n")[0]})`, attributes, error);
   }
-  return readTree(result);
+  return readTree(result, attributes);
 }
 
 // The compiler is one WebAssembly instance. When it dies, every call running at that moment dies
@@ -193,7 +198,7 @@ function compilerParse(source: string): Promise<Awaited<ReturnType<typeof parse>
   return run;
 }
 
-async function parseWithoutTemplate(source: string, reason: string, original?: unknown): Promise<ParsedAstroSfc> {
+async function parseWithoutTemplate(source: string, reason: string, eventAttributes: ReadonlySet<string>, original?: unknown): Promise<ParsedAstroSfc> {
   // the scripts are kept only when they are small enough for the compiler themselves (6000 of them are not)
   let reduced = withoutTemplate(source);
   let scriptsSkipped = false;
@@ -207,10 +212,10 @@ async function parseWithoutTemplate(source: string, reason: string, original?: u
   } catch {
     throw original instanceof Error ? original : new Error(`Astro component could not be parsed: ${reason}`);
   }
-  return { ...readTree(result), templateSkipped: reason, ...(scriptsSkipped ? { scriptsSkipped } : {}) };
+  return { ...readTree(result, eventAttributes), templateSkipped: reason, ...(scriptsSkipped ? { scriptsSkipped } : {}) };
 }
 
-function readTree(result: Awaited<ReturnType<typeof parse>>): ParsedAstroSfc {
+function readTree(result: Awaited<ReturnType<typeof parse>>, eventAttributes: ReadonlySet<string>): ParsedAstroSfc {
 
   const errors = result.diagnostics
     .filter((diagnostic) => diagnostic.severity === DIAGNOSTIC_SEVERITY_ERROR)
@@ -259,7 +264,7 @@ function readTree(result: Awaited<ReturnType<typeof parse>>): ParsedAstroSfc {
       if (props.length > 0) componentUsages.push({ tag: record.name as string, props });
     }
     if (Array.isArray(record.attributes)) {
-      collectFromAttributes(record.attributes as AstroAttributeNode[], templateEvents, templateCode);
+      collectFromAttributes(record.attributes as AstroAttributeNode[], templateEvents, templateCode, eventAttributes);
     }
     for (const key of Object.keys(record)) {
       visit(record[key]);
