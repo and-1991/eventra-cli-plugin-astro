@@ -227,12 +227,14 @@ describe("modules: exact text", () => {
         `  ${CALLEE}(name);`,
         "}",
         "",
+        "export {}",
+        "",
       ].join("\n"),
     );
   });
 
   it("keeps the frontmatter on its original line", () => {
-    expect(buildScriptModule(parsed({ script: "const a = 1;", scriptStartLine: 3 }))).toBe("\n\nconst a = 1;\n");
+    expect(buildScriptModule(parsed({ script: "const a = 1;", scriptStartLine: 3 }))).toBe("\n\nconst a = 1;\n\nexport {}\n");
   });
 
   it("emits the template function for code alone, and for events alone", () => {

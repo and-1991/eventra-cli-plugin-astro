@@ -348,6 +348,10 @@ export function buildScriptModule(parsed: ParsedAstroSfc, filePath = ""): string
   } else if (wrapped) {
     parts[0] = `${parts[0]}\n}\nexport default ${wrapped.name};`;
   }
+  // Always a module: a frontmatter with no `import` or `export` would otherwise make a global script, and two
+  // components declaring the same top-level name (`const e`) would share it, so the second one's template read
+  // the first one's value and its event was lost. A component wrapped in a function already ends in `export default`. Last, so the frontmatter keeps its line numbers.
+  if (frontmatter && !wrapped) parts.push("export {}");
 
   return `${parts.join("\n\n")}\n`;
 }

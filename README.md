@@ -170,7 +170,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 
 **100% statement/branch/function/line coverage** (v8 provider, `pnpm test:coverage`), enforced via a `coverage.thresholds` block in `vitest.config.ts`.
 
-**173 unit tests** (vitest), covering:
+**175 unit tests** (vitest), covering:
 
 | Area | Covers |
 |---|---|
@@ -179,7 +179,7 @@ No dependency on `@eventra_dev/eventra-cli` - the CLI adapts this shape internal
 | Template - dynamic | Raw expression passthrough, `{event}` shorthand, resolution through the frontmatter scope |
 | Edge cases | Empty `event=""`, boolean-shorthand `event`, empty `event={}`, unbraced template-literal `` event=`a-${b}` `` (read as the template literal it is, the same as `` event={`a-${b}`} ``) |
 | Astro globals | `Astro.props` (destructured, as an object, or read in the template) becomes the component's props |
-| Virtual module output | Single combined `.astro.ts`, export stub when frontmatter/template are empty |
+| Virtual module output | Single combined `.astro.ts`, export stub when frontmatter/template are empty; always a module, so two components with the same top-level name (`const e`) each keep their own |
 | Named attributes | `data-track` read like `event`, literal and bound, when the CLI names it; only `event` when it does not |
 | Plugin contract | `match()`, `includeGlobs`, `staticSinks`, `transform()` |
 
